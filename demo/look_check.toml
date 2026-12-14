@@ -1,0 +1,63 @@
+# look-check config for the demo scene (demo/demo.tscn).
+#   look-check run -c demo/look_check.toml
+# Paths are relative to this file.
+
+[project]
+path = ".."                          # the Godot project (folder with project.godot)
+scene = "res://demo/demo.tscn"       # default scene of every shot
+
+[capture]
+width = 1280
+height = 720
+fps = 30                             # --fixed-fps: every frame advances exactly 1/30 s
+frames = 90                          # step 3 s (the dropped ball lands and rests) before the capture
+seed = 1                             # seed() of the global RNG, also passed to the scene as params.seed
+hdr = true                           # also write the linear frame (<shot>.exr, <shot>.hdr.npy)
+jobs = 3                             # Godot processes at a time
+timeout = 120                        # seconds per shot; a shot over it is an error, the rest go on
+
+[paths]
+baseline = "baseline"                # demo/baseline/<profile>/<shot>.png + .json, history.jsonl
+out = "../out/look-check"            # run folders (not tracked)
+
+# Rules for every shot; a shot's own table replaces a rule of the same metric.
+[defaults.targets]
+"clip.high" = { max = 0.01 }         # at most 1 % blown highlights
+"blocks.dark" = { max = 0.02 }       # no large near-black areas (40 px blocks under luma 0.08)
+"contrast.rms" = { min = 0.08 }      # not flat
+"white.cast" = { max = 6.0 }         # grey-world cast at L* 50, in Lab units
+
+[defaults.baseline]
+ssim = { min = 0.995 }               # captures are bit-exact on one machine; this leaves room for driver updates
+"ssim.worst_block" = { min = 0.95 }  # a local change (a moved prop) fails here even if the mean SSIM is high
+"delta_e.p95" = { max = 2.0 }        # CIEDE2000, 2 is about one just-noticeable difference
+
+[[shot]]
+name = "day_wide"
+camera = "Cameras/Wide"
+params = { time = "day" }
+[shot.targets]
+"luma.mean" = [0.38, 0.50]           # the day target of the project these numbers come from
+"white.cct_grayworld" = [5200, 7200]
+
+[[shot]]
+name = "day_spheres"
+camera = "Cameras/Spheres"
+params = { time = "day" }
+[shot.targets]
+"luma.mean" = [0.38, 0.50]
+"sharpness.laplacian_var" = { min = 1.5 }
+
+[[shot]]
+name = "dusk_wide"
+camera = "Cameras/Wide"
+params = { time = "dusk" }
+[shot.targets]
+"luma.mean" = [0.30, 0.42]           # the dusk target
+"white.cct_grayworld" = [3000, 5600] # dusk must read warm
+"white.cast" = { max = 12.0 }        # ... so a warm cast is expected here
+# A style reference you own (not shipped). When the file is absent the shot only warns.
+[shot.reference]
+image = "refs/dusk_reference.png"
+"delta.luma.mean" = { abs_max = 0.08 }
+"hist.emd" = { max = 0.08 }

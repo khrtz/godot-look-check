@@ -1,0 +1,29 @@
+# Godot
+.godot/
+override.cfg
+override.cfg.look-check-backup
+.look-check.lock
+export_presets.cfg
+
+# look-check run folders
+out/
+
+# demo assets (CC0, fetched by scripts/fetch_assets.py) and your own reference images
+demo/assets/*
+!demo/assets/.gdignore
+demo/refs/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "godot-look-check"
+version = "0.1.0"
+description = "Capture Godot scenes from fixed cameras, measure the look (luminance, exposure, clipping, contrast, colour temperature, sharpness), and judge it against targets and approved baselines."
+readme = "README.en.md"
+license = { text = "MIT" }
+authors = [{ name = "khrtz" }]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.22",
+  "Pillow>=9.0",
+  "tomli>=1.1; python_version < '3.11'",
+]
+keywords = ["godot", "rendering", "image-quality", "ssim", "visual-regression", "pbr"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Multimedia :: Graphics :: 3D Rendering",
+]
+
+[project.optional-dependencies]
+lpips = ["lpips>=0.1.4", "torch>=1.10"]
+test = ["pytest>=7"]
+figures = ["matplotlib>=3.6"]
+
+[project.scripts]
+look-check = "look_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/khrtz/godot-look-check"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/look_check"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "lpips: needs the lpips extra (torch, downloads AlexNet weights); skipped unless selected with -m lpips",
+  "godot: needs a Godot executable ($GODOT) and a display; skipped unless selected with -m godot",
+]
+addopts = "-m 'not lpips and not godot'"
