@@ -118,6 +118,7 @@ func _run() -> void:
 	var frames := maxi(1, int(shot.get("frames", job.get("frames", 60))))
 	meta["frames"] = frames
 	frames_left = frames
+	print("LOOK_CHECK_READY %.1fs" % (float(Time.get_ticks_usec() - started_usec) / 1e6))
 	set_process(true)
 	await stepped
 	if not forced:
@@ -134,6 +135,10 @@ func _process(delta: float) -> void:
 	if cam_hdr:
 		_sync_hdr_camera()
 	frames_left -= 1
+	var done := int(meta["frames"]) - frames_left
+	if done == 1 or done % 15 == 0:
+		# progress for the log: a slow software renderer and a hang look the same from outside
+		print("LOOK_CHECK_FRAME %d/%d %.1fs" % [done, meta["frames"], float(Time.get_ticks_usec() - started_usec) / 1e6])
 	forced = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
 	if forced:
 		RenderingServer.force_draw(true, delta)

@@ -251,6 +251,8 @@ def _common_run_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--godot", help="Godot executable (else [capture] godot, $GODOT, PATH)")
     p.add_argument("--rendering-method", dest="rendering_method", help="forward_plus | mobile | gl_compatibility")
     p.add_argument("--frames", type=int, help="frames to step before the capture")
+    p.add_argument("--width", type=int, help="capture width (overrides [capture] width)")
+    p.add_argument("--height", type=int, help="capture height")
     p.add_argument("--timeout", type=float, help="seconds per shot")
     p.add_argument("--window", choices=["minimized", "normal"],
                    help="minimized (default: nothing on the desktop, no focus) or normal (xvfb, debugging)")

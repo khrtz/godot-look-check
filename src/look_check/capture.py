@@ -215,6 +215,10 @@ def capture_shot(cfg: Config, shot: Shot, godot: str, out_dir: str) -> ShotCaptu
         out, _ = p.communicate()
         status, err = "timeout", f"no result after {cfg.capture.timeout:g} s"
     lines = [ln for ln in (out or "").splitlines() if ln.strip()]
+    if status == "timeout":
+        prog = [ln for ln in lines if ln.startswith("LOOK_CHECK_FRAME") or ln.startswith("LOOK_CHECK_READY")]
+        err += (f" (last progress: {prog[-1][len('LOOK_CHECK_'):]})" if prog else
+                " (no frame stepped: stuck loading the scene or compiling shaders)")
     meta: Dict = {}
     if os.path.exists(meta_path):
         with open(meta_path, encoding="utf-8") as f:

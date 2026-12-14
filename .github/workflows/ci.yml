@@ -30,5 +30,7 @@ jobs:
         with:
           config: demo/look_check.toml
           pre-run: python scripts/fetch_assets.py
+          # llvmpipe renders on the CPU: smaller frames, one Godot at a time, a long timeout
+          args: --width 640 --height 360 --jobs 1 --timeout 900
           comment: "true"
           fail-on: error
