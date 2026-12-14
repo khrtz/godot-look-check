@@ -69,7 +69,7 @@ def _overrides(a: argparse.Namespace) -> Dict[str, Any]:
                           "set": _kv(getattr(a, "set", None), "--set")}
     if getattr(a, "shot", None):
         ov["shots"] = a.shot
-    for k in ("jobs", "godot", "rendering_method", "frames", "width", "height", "timeout"):
+    for k in ("jobs", "godot", "rendering_method", "frames", "width", "height", "timeout", "window", "profile"):
         v = getattr(a, k, None)
         if v is not None:
             ov[k] = v
@@ -252,6 +252,9 @@ def _common_run_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--rendering-method", dest="rendering_method", help="forward_plus | mobile | gl_compatibility")
     p.add_argument("--frames", type=int, help="frames to step before the capture")
     p.add_argument("--timeout", type=float, help="seconds per shot")
+    p.add_argument("--window", choices=["minimized", "normal"],
+                   help="minimized (default: nothing on the desktop, no focus) or normal (xvfb, debugging)")
+    p.add_argument("--profile", help="baseline profile (default: <os>-<rendering method> of the capture)")
     p.add_argument("--json", action="store_true", help="print the result as JSON on stdout (logs go to stderr)")
     p.add_argument("-q", "--quiet", action="store_true")
 

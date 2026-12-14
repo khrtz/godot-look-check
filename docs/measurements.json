@@ -1,0 +1,674 @@
+{
+  "godot": "4.7-stable (official)",
+  "adapter": "NVIDIA GeForce RTX 3080",
+  "normal": {
+    "exit_code": 0,
+    "counts": {
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    "run_dir": "out\\figures\\20261214-004821-49cdbf0f-dirty",
+    "shots": {
+      "day_wide": {
+        "status": "pass",
+        "seconds": 3.54,
+        "metrics": {
+          "luma.mean": 0.4687512218952179,
+          "contrast.rms": 0.08376554399728775,
+          "clip.high": 0.00025499131944444446,
+          "blocks.dark": 0.0,
+          "white.cct_grayworld": 5785.09086020467,
+          "white.cast": 3.8654028968841376,
+          "sharpness.laplacian_var": 4.139215950243055,
+          "hdr.over_1": 0.005686848958333333
+        },
+        "baseline": {
+          "ssim": 1.0,
+          "ssim.worst_block": 1.0,
+          "delta_e.p95": 0.0
+        },
+        "failed": []
+      },
+      "day_spheres": {
+        "status": "pass",
+        "seconds": 3.51,
+        "metrics": {
+          "luma.mean": 0.43707820773124695,
+          "contrast.rms": 0.13450302183628082,
+          "clip.high": 0.00032877604166666667,
+          "blocks.dark": 0.001736111111111111,
+          "white.cct_grayworld": 6024.803151325783,
+          "white.cast": 4.090336132835974,
+          "sharpness.laplacian_var": 2.66419433701578,
+          "hdr.over_1": 0.015716145833333334
+        },
+        "baseline": {
+          "ssim": 1.0,
+          "ssim.worst_block": 1.0,
+          "delta_e.p95": 0.0
+        },
+        "failed": []
+      },
+      "dusk_wide": {
+        "status": "pass",
+        "seconds": 3.44,
+        "metrics": {
+          "luma.mean": 0.405508816242218,
+          "contrast.rms": 0.2438158094882965,
+          "clip.high": 0.00012261284722222223,
+          "blocks.dark": 0.0,
+          "white.cct_grayworld": 5331.174770182161,
+          "white.cast": 6.279185936517735,
+          "sharpness.laplacian_var": 3.4608684160522167,
+          "hdr.over_1": 0.09348090277777778
+        },
+        "baseline": {
+          "ssim": 1.0,
+          "ssim.worst_block": 1.0,
+          "delta_e.p95": 0.0
+        },
+        "failed": []
+      }
+    }
+  },
+  "repeat_identical": true,
+  "variants": {
+    "overexposed": {
+      "exit_code": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 3,
+        "error": 0
+      },
+      "run_dir": "out\\figures\\20261214-004846-49cdbf0f-dirty",
+      "shots": {
+        "day_wide": {
+          "status": "fail",
+          "seconds": 3.61,
+          "metrics": {
+            "luma.mean": 0.6647199392318726,
+            "contrast.rms": 0.07889808714389801,
+            "clip.high": 0.0004611545138888889,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5907.894826186953,
+            "white.cast": 3.364043708938451,
+            "sharpness.laplacian_var": 3.944870974019716,
+            "hdr.over_1": 0.029932725694444443
+          },
+          "baseline": {
+            "ssim": 0.9335966513943544,
+            "ssim.worst_block": 0.8055016324805692,
+            "delta_e.p95": 20.38670154079153
+          },
+          "failed": [
+            "contrast.rms",
+            "luma.mean",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "day_spheres": {
+          "status": "fail",
+          "seconds": 3.63,
+          "metrics": {
+            "luma.mean": 0.6265817880630493,
+            "contrast.rms": 0.13615792989730835,
+            "clip.high": 0.0005360243055555555,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5990.027325113407,
+            "white.cast": 2.8122393448850023,
+            "sharpness.laplacian_var": 2.9712219193280434,
+            "hdr.over_1": 0.055922309027777777
+          },
+          "baseline": {
+            "ssim": 0.9204946714385368,
+            "ssim.worst_block": 0.7597935184339659,
+            "delta_e.p95": 20.387679247237923
+          },
+          "failed": [
+            "luma.mean",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "dusk_wide": {
+          "status": "fail",
+          "seconds": 3.57,
+          "metrics": {
+            "luma.mean": 0.5596083998680115,
+            "contrast.rms": 0.2369316965341568,
+            "clip.high": 0.011259765625,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5676.991005506304,
+            "white.cast": 4.267355867960812,
+            "sharpness.laplacian_var": 5.7220927993588955,
+            "hdr.over_1": 0.2812369791666667
+          },
+          "baseline": {
+            "ssim": 0.8924766949533074,
+            "ssim.worst_block": 0.8003759556026572,
+            "delta_e.p95": 19.947677220663504
+          },
+          "failed": [
+            "clip.high",
+            "luma.mean",
+            "white.cct_grayworld",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        }
+      }
+    },
+    "underexposed": {
+      "exit_code": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 3,
+        "error": 0
+      },
+      "run_dir": "out\\figures\\20261214-004859-49cdbf0f-dirty",
+      "shots": {
+        "day_wide": {
+          "status": "fail",
+          "seconds": 3.61,
+          "metrics": {
+            "luma.mean": 0.29292985796928406,
+            "contrast.rms": 0.0695560947060585,
+            "clip.high": 0.000146484375,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5772.940603255013,
+            "white.cast": 3.7342349113899136,
+            "sharpness.laplacian_var": 2.440164311027841,
+            "hdr.over_1": 0.0005013020833333333
+          },
+          "baseline": {
+            "ssim": 0.8806396670510122,
+            "ssim.worst_block": 0.7612938032519051,
+            "delta_e.p95": 19.54136632982171
+          },
+          "failed": [
+            "contrast.rms",
+            "luma.mean",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "day_spheres": {
+          "status": "fail",
+          "seconds": 3.45,
+          "metrics": {
+            "luma.mean": 0.2725173830986023,
+            "contrast.rms": 0.10945796966552734,
+            "clip.high": 0.00020941840277777777,
+            "blocks.dark": 0.012152777777777778,
+            "white.cct_grayworld": 6250.719844053023,
+            "white.cast": 6.145618118972488,
+            "sharpness.laplacian_var": 1.471179224856646,
+            "hdr.over_1": 0.001220703125
+          },
+          "baseline": {
+            "ssim": 0.8701278990635536,
+            "ssim.worst_block": 0.6250362615855695,
+            "delta_e.p95": 19.408174710616404
+          },
+          "failed": [
+            "white.cast",
+            "luma.mean",
+            "sharpness.laplacian_var",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "dusk_wide": {
+          "status": "fail",
+          "seconds": 3.52,
+          "metrics": {
+            "luma.mean": 0.2733078598976135,
+            "contrast.rms": 0.2108081430196762,
+            "clip.high": 6.293402777777778e-05,
+            "blocks.dark": 0.036458333333333336,
+            "white.cct_grayworld": 4863.815845654156,
+            "white.cast": 9.379724320405026,
+            "sharpness.laplacian_var": 1.7303224388474798,
+            "hdr.over_1": 9.331597222222223e-05
+          },
+          "baseline": {
+            "ssim": 0.8564030509917904,
+            "ssim.worst_block": 0.7011631999677164,
+            "delta_e.p95": 18.549025879677057
+          },
+          "failed": [
+            "blocks.dark",
+            "luma.mean",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        }
+      }
+    },
+    "warm_cast": {
+      "exit_code": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 3,
+        "error": 0
+      },
+      "run_dir": "out\\figures\\20261214-004912-49cdbf0f-dirty",
+      "shots": {
+        "day_wide": {
+          "status": "fail",
+          "seconds": 3.76,
+          "metrics": {
+            "luma.mean": 0.38388070464134216,
+            "contrast.rms": 0.11348734050989151,
+            "clip.high": 0.00028211805555555553,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 4617.9976267314805,
+            "white.cast": 12.101879204385332,
+            "sharpness.laplacian_var": 1.8811351828382465,
+            "hdr.over_1": 0.0009895833333333334
+          },
+          "baseline": {
+            "ssim": 0.9190156969690457,
+            "ssim.worst_block": 0.6499496615183695,
+            "delta_e.p95": 22.810407718602207
+          },
+          "failed": [
+            "white.cast",
+            "white.cct_grayworld",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "day_spheres": {
+          "status": "fail",
+          "seconds": 3.67,
+          "metrics": {
+            "luma.mean": 0.36431825160980225,
+            "contrast.rms": 0.13697613775730133,
+            "clip.high": 0.00036241319444444445,
+            "blocks.dark": 0.001736111111111111,
+            "white.cct_grayworld": 4445.0823575665745,
+            "white.cast": 13.417171149541852,
+            "sharpness.laplacian_var": 1.1499159299473942,
+            "hdr.over_1": 0.0033409288194444445
+          },
+          "baseline": {
+            "ssim": 0.9237282801400928,
+            "ssim.worst_block": 0.6775454816495668,
+            "delta_e.p95": 24.69122567755494
+          },
+          "failed": [
+            "white.cast",
+            "luma.mean",
+            "sharpness.laplacian_var",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "dusk_wide": {
+          "status": "fail",
+          "seconds": 3.63,
+          "metrics": {
+            "luma.mean": 0.38921210169792175,
+            "contrast.rms": 0.25369930267333984,
+            "clip.high": 0.0001345486111111111,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5066.34404709784,
+            "white.cast": 7.98597683754584,
+            "sharpness.laplacian_var": 2.89463513487132,
+            "hdr.over_1": 0.09347005208333334
+          },
+          "baseline": {
+            "ssim": 0.9856890255334154,
+            "ssim.worst_block": 0.9069109527079228,
+            "delta_e.p95": 12.101978455518148
+          },
+          "failed": [
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        }
+      }
+    },
+    "blurry": {
+      "exit_code": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 3,
+        "error": 0
+      },
+      "run_dir": "out\\figures\\20261214-004924-49cdbf0f-dirty",
+      "shots": {
+        "day_wide": {
+          "status": "fail",
+          "seconds": 3.55,
+          "metrics": {
+            "luma.mean": 0.47194913029670715,
+            "contrast.rms": 0.08002842962741852,
+            "clip.high": 0.00045030381944444447,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5769.065984635423,
+            "white.cast": 3.958399406950137,
+            "sharpness.laplacian_var": 0.22864224861552,
+            "hdr.over_1": 0.005686848958333333
+          },
+          "baseline": {
+            "ssim": 0.8226390646337577,
+            "ssim.worst_block": 0.5231050717381924,
+            "delta_e.p95": 7.158412338991302
+          },
+          "failed": [
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "day_spheres": {
+          "status": "fail",
+          "seconds": 3.56,
+          "metrics": {
+            "luma.mean": 0.43915480375289917,
+            "contrast.rms": 0.1316881626844406,
+            "clip.high": 0.000380859375,
+            "blocks.dark": 0.001736111111111111,
+            "white.cct_grayworld": 6013.723158309133,
+            "white.cast": 4.1142030244510455,
+            "sharpness.laplacian_var": 0.1600541598357483,
+            "hdr.over_1": 0.015716145833333334
+          },
+          "baseline": {
+            "ssim": 0.8837016616515971,
+            "ssim.worst_block": 0.5487551534316777,
+            "delta_e.p95": 5.788091180173766
+          },
+          "failed": [
+            "sharpness.laplacian_var",
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        },
+        "dusk_wide": {
+          "status": "fail",
+          "seconds": 3.5,
+          "metrics": {
+            "luma.mean": 0.4053109884262085,
+            "contrast.rms": 0.2431604117155075,
+            "clip.high": 0.00018229166666666667,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5333.517346622742,
+            "white.cast": 6.265005063997104,
+            "sharpness.laplacian_var": 0.13233369987874702,
+            "hdr.over_1": 0.09348090277777778
+          },
+          "baseline": {
+            "ssim": 0.8544777165088266,
+            "ssim.worst_block": 0.37247527410467707,
+            "delta_e.p95": 6.628987810274527
+          },
+          "failed": [
+            "baseline:ssim",
+            "baseline:ssim.worst_block",
+            "baseline:delta_e.p95"
+          ]
+        }
+      }
+    },
+    "moved_rock": {
+      "exit_code": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 3,
+        "error": 0
+      },
+      "run_dir": "out\\figures\\20261214-004936-49cdbf0f-dirty",
+      "shots": {
+        "day_wide": {
+          "status": "fail",
+          "seconds": 3.31,
+          "metrics": {
+            "luma.mean": 0.4688735604286194,
+            "contrast.rms": 0.08322498202323914,
+            "clip.high": 0.00025499131944444446,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5786.662402396349,
+            "white.cast": 3.8625443154438366,
+            "sharpness.laplacian_var": 4.1435766626343105,
+            "hdr.over_1": 0.005686848958333333
+          },
+          "baseline": {
+            "ssim": 0.9901269072356532,
+            "ssim.worst_block": 0.14387558995206604,
+            "delta_e.p95": 0.0
+          },
+          "failed": [
+            "baseline:ssim",
+            "baseline:ssim.worst_block"
+          ]
+        },
+        "day_spheres": {
+          "status": "fail",
+          "seconds": 3.39,
+          "metrics": {
+            "luma.mean": 0.43685609102249146,
+            "contrast.rms": 0.1350335329771042,
+            "clip.high": 0.00032877604166666667,
+            "blocks.dark": 0.001736111111111111,
+            "white.cct_grayworld": 6016.592074083352,
+            "white.cast": 4.144636804683485,
+            "sharpness.laplacian_var": 2.6834039323825327,
+            "hdr.over_1": 0.015716145833333334
+          },
+          "baseline": {
+            "ssim": 0.9925172025026642,
+            "ssim.worst_block": 0.3126372846884278,
+            "delta_e.p95": 0.0
+          },
+          "failed": [
+            "baseline:ssim",
+            "baseline:ssim.worst_block"
+          ]
+        },
+        "dusk_wide": {
+          "status": "fail",
+          "seconds": 3.32,
+          "metrics": {
+            "luma.mean": 0.4056504964828491,
+            "contrast.rms": 0.24368564784526825,
+            "clip.high": 0.00012261284722222223,
+            "blocks.dark": 0.0,
+            "white.cct_grayworld": 5332.163403007972,
+            "white.cast": 6.27311020690287,
+            "sharpness.laplacian_var": 3.4672647298032606,
+            "hdr.over_1": 0.09348090277777778
+          },
+          "baseline": {
+            "ssim": 0.9936932545224042,
+            "ssim.worst_block": 0.5033993556207955,
+            "delta_e.p95": 0.0
+          },
+          "failed": [
+            "baseline:ssim",
+            "baseline:ssim.worst_block"
+          ]
+        }
+      }
+    }
+  },
+  "compatibility": {
+    "exit_code": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    "run_dir": "out\\figures\\20261214-004946-49cdbf0f-dirty",
+    "shots": {
+      "day_wide": {
+        "status": "fail",
+        "seconds": 2.67,
+        "metrics": {
+          "luma.mean": 0.3938010632991791,
+          "contrast.rms": 0.14533165097236633,
+          "clip.high": 0.0,
+          "blocks.dark": 0.0,
+          "white.cct_grayworld": 5324.864776340997,
+          "white.cast": 7.411889516305394,
+          "sharpness.laplacian_var": 7.8161955645944285,
+          "hdr.over_1": 0.006284722222222222
+        },
+        "baseline": {
+          "ssim": null,
+          "ssim.worst_block": null,
+          "delta_e.p95": null
+        },
+        "failed": [
+          "white.cast"
+        ]
+      },
+      "day_spheres": {
+        "status": "fail",
+        "seconds": 2.71,
+        "metrics": {
+          "luma.mean": 0.3352232575416565,
+          "contrast.rms": 0.1846739947795868,
+          "clip.high": 0.0,
+          "blocks.dark": 0.06944444444444445,
+          "white.cct_grayworld": 5689.645663437281,
+          "white.cast": 5.120222837266452,
+          "sharpness.laplacian_var": 4.871829824571091,
+          "hdr.over_1": 0.018262803819444444
+        },
+        "baseline": {
+          "ssim": null,
+          "ssim.worst_block": null,
+          "delta_e.p95": null
+        },
+        "failed": [
+          "blocks.dark",
+          "luma.mean"
+        ]
+      },
+      "dusk_wide": {
+        "status": "fail",
+        "seconds": 2.68,
+        "metrics": {
+          "luma.mean": 0.3495865762233734,
+          "contrast.rms": 0.2835494577884674,
+          "clip.high": 0.0,
+          "blocks.dark": 0.21354166666666666,
+          "white.cct_grayworld": 5439.240143457925,
+          "white.cast": 5.626636547787474,
+          "sharpness.laplacian_var": 11.53699301190864,
+          "hdr.over_1": 0.1691482204861111
+        },
+        "baseline": {
+          "ssim": null,
+          "ssim.worst_block": null,
+          "delta_e.p95": null
+        },
+        "failed": [
+          "blocks.dark"
+        ]
+      }
+    }
+  },
+  "hero": {
+    "exit_code": 1,
+    "counts": {
+      "pass": 1,
+      "fail": 2,
+      "error": 0
+    },
+    "run_dir": "out\\figures\\20261214-005255-49cdbf0f-dirty",
+    "shots": {
+      "day_wide": {
+        "status": "fail",
+        "seconds": 5.88,
+        "metrics": {
+          "luma.mean": 0.5398416519165039,
+          "contrast.rms": 0.08376771956682205,
+          "clip.high": 0.0003200954861111111,
+          "blocks.dark": 0.0,
+          "white.cct_grayworld": 5811.5125999668835,
+          "white.cast": 3.8267845434158216,
+          "sharpness.laplacian_var": 4.355838535834087,
+          "hdr.over_1": 0.007509765625
+        },
+        "baseline": {
+          "ssim": 0.978178178937337,
+          "ssim.worst_block": 0.148671620791868,
+          "delta_e.p95": 7.498373647420657
+        },
+        "failed": [
+          "luma.mean",
+          "baseline:ssim",
+          "baseline:ssim.worst_block",
+          "baseline:delta_e.p95"
+        ]
+      },
+      "day_spheres": {
+        "status": "pass",
+        "seconds": 6.06,
+        "metrics": {
+          "luma.mean": 0.43707820773124695,
+          "contrast.rms": 0.13450302183628082,
+          "clip.high": 0.00032877604166666667,
+          "blocks.dark": 0.001736111111111111,
+          "white.cct_grayworld": 6024.803151325783,
+          "white.cast": 4.090336132835974,
+          "sharpness.laplacian_var": 2.66419433701578,
+          "hdr.over_1": 0.015716145833333334
+        },
+        "baseline": {
+          "ssim": 1.0,
+          "ssim.worst_block": 1.0,
+          "delta_e.p95": 0.0
+        },
+        "failed": []
+      },
+      "dusk_wide": {
+        "status": "fail",
+        "seconds": 5.06,
+        "metrics": {
+          "luma.mean": 0.5596083998680115,
+          "contrast.rms": 0.2369316965341568,
+          "clip.high": 0.011259765625,
+          "blocks.dark": 0.0,
+          "white.cct_grayworld": 5676.991005506304,
+          "white.cast": 4.267355867960812,
+          "sharpness.laplacian_var": 5.7220927993588955,
+          "hdr.over_1": 0.2812369791666667
+        },
+        "baseline": {
+          "ssim": 0.8924766949533074,
+          "ssim.worst_block": 0.8003759556026572,
+          "delta_e.p95": 19.947677220663504
+        },
+        "failed": [
+          "clip.high",
+          "luma.mean",
+          "white.cct_grayworld",
+          "baseline:ssim",
+          "baseline:ssim.worst_block",
+          "baseline:delta_e.p95"
+        ]
+      }
+    }
+  },
+  "timing": {
+    "jobs_1": 16.6,
+    "jobs_3": 10.9
+  }
+}

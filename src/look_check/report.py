@@ -41,11 +41,11 @@ def write_reports(res: RunResult, cfg: Config) -> Dict[str, str]:
 
 # --- histogram -----------------------------------------------------------------------------------
 
-def histogram_svg(s: ShotResult, cfg: Config, w: int = 380, h: int = 128) -> str:
+def histogram_svg(s: ShotResult, cfg: Config, w: int = 380, h: int = 140) -> str:
     hist = s.histogram or []
     if not hist:
         return ""
-    pad_l, pad_b, pad_t = 8, 22, 8
+    pad_l, pad_b, pad_t = 8, 22, 20
     iw, ih = w - 2 * pad_l, h - pad_b - pad_t
     top = max(hist) or 1.0
     bw = iw / len(hist)
@@ -57,8 +57,8 @@ def histogram_svg(s: ShotResult, cfg: Config, w: int = 380, h: int = 128) -> str
         hi = rule.max if rule.max is not None else 1.0
         parts.append(f'<rect x="{pad_l + lo * iw:.1f}" y="{pad_t}" width="{(hi - lo) * iw:.1f}" height="{ih}" '
                      f'fill="{ACCENT}" fill-opacity="0.12"/>')
-        parts.append(f'<text x="{pad_l + lo * iw + 3:.1f}" y="{pad_t + 11}" class="band">target mean '
-                     f'{lo:g}–{hi:g}</text>')
+        parts.append(f'<text x="{pad_l + (lo + hi) / 2 * iw:.1f}" y="{pad_t - 6}" class="band" '
+                     f'text-anchor="middle">target mean {lo:g}–{hi:g}</text>')
     for i, v in enumerate(hist):
         bh = ih * v / top
         parts.append(f'<rect x="{pad_l + i * bw:.1f}" y="{pad_t + ih - bh:.1f}" width="{max(bw - 0.6, 0.4):.1f}" '
@@ -104,6 +104,7 @@ section.shot{{padding:12px 20px 16px;border-bottom:1px solid #dcdfe4}}
 .cols{{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:10px}}
 table{{border-collapse:collapse;width:100%;font-size:13px}}
 th,td{{text-align:left;padding:3px 6px;border-bottom:1px solid #e6e8eb;vertical-align:top}}
+td:first-child{{white-space:nowrap}}
 th{{color:#555;font-weight:600;font-size:12px}}
 td.num{{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}}
 tr.bad td{{color:{FAIL};font-weight:600}}
@@ -136,8 +137,9 @@ def _shot_html(s: ShotResult, cfg: Config) -> str:
     imgs = []
     bst = s.baseline.get("status")
     approved = s.baseline.get("approved", {}) if bst == "compared" else {}
-    bcap = "baseline" + (f" ({approved.get('updated_at', '')[:10]}, {str(approved.get('source_commit') or '')[:8]})"
-                         if approved else " (none yet)")
+    when = ", ".join(x for x in (str(approved.get("updated_at") or "")[:10],
+                                 str(approved.get("source_commit") or "")[:8]) if x)
+    bcap = "approved baseline" + (f" ({when})" if when else "") if approved else "baseline (none yet)"
     imgs.append(_img(s.files.get("baseline"), bcap))
     imgs.append(_img(s.files.get("current"), "this run"))
     if bst == "compared":

@@ -182,9 +182,9 @@ def evaluate(cfg: Config, run_dir: str, caps: List[ShotCapture], run_id: str = "
             side = b.sidecar
             for key, mine, label in (("godot", meta0.get("engine", {}).get("string", ""), "Godot version"),
                                      ("adapter", cap.meta.get("adapter", ""), "GPU adapter"),
-                                     ("config_hash", r.config_hash, "shot settings")):
+                                     ("config_hash", r.config_hash, "shot settings (config hash)")):
                 if side.get(key) and mine and side.get(key) != mine:
-                    r.warnings.append(f"{label} differs from the baseline's ({side.get(key)} vs {mine})")
+                    r.warnings.append(f"{label} changed since the baseline was approved: {side.get(key)} -> {mine}")
             try:
                 bm = measure(b.png, params=cfg.metric_params)
                 c = compare(cap.png, b.png, params=cfg.compare_params, metric_params=cfg.metric_params,

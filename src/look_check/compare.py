@@ -167,6 +167,6 @@ def heatmap_image(de: np.ndarray, base: Optional[ImageLike] = None, max_de: floa
     if base is not None:
         g = luma(load_rgb(base))[..., None].astype(np.float64)
         under = np.repeat(0.12 + 0.3 * g, 3, axis=-1)
-        alpha = np.clip(t * 3.0, 0.0, 1.0)[..., None]
+        alpha = np.clip(t * 1.6, 0.0, 0.9)[..., None]
         col = under * (1 - alpha) + col * alpha
     return Image.fromarray((np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8))

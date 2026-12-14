@@ -1,0 +1,57 @@
+# Reusable workflow: call it from another repository's workflow.
+#
+#   jobs:
+#     look:
+#       uses: khrtz/godot-look-check/.github/workflows/look-check.yml@main
+#       with:
+#         config: look_check.toml
+#       permissions:
+#         contents: read
+#         pull-requests: write
+name: look-check (reusable)
+on:
+  workflow_call:
+    inputs:
+      config:
+        type: string
+        required: true
+      godot-version:
+        type: string
+        default: "4.7-stable"
+      rendering-method:
+        type: string
+        default: gl_compatibility
+      pre-run:
+        type: string
+        default: ""
+      args:
+        type: string
+        default: ""
+      comment:
+        type: boolean
+        default: true
+      fail-on:
+        type: string
+        default: fail
+    outputs:
+      exit-code:
+        value: ${{ jobs.look-check.outputs.exit-code }}
+jobs:
+  look-check:
+    runs-on: ubuntu-latest
+    outputs:
+      exit-code: ${{ steps.lc.outputs.exit-code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - id: lc
+        uses: khrtz/godot-look-check@main
+        with:
+          config: ${{ inputs.config }}
+          godot-version: ${{ inputs.godot-version }}
+          rendering-method: ${{ inputs.rendering-method }}
+          pre-run: ${{ inputs.pre-run }}
+          args: ${{ inputs.args }}
+          comment: ${{ inputs.comment }}
+          fail-on: ${{ inputs.fail-on }}

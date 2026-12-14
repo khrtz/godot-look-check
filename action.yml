@@ -1,0 +1,128 @@
+name: godot-look-check
+description: Capture Godot scenes from fixed cameras, measure the look, judge it against targets and baselines, and report on the pull request.
+inputs:
+  config:
+    description: look-check config file (TOML or JSON), relative to the repository
+    required: true
+  godot-version:
+    description: Godot release tag to download (official builds from github.com/godotengine/godot/releases)
+    default: "4.7-stable"
+  rendering-method:
+    description: forward_plus, mobile or gl_compatibility. gl_compatibility runs on Mesa llvmpipe (no GPU).
+    default: gl_compatibility
+  python-version:
+    default: "3.12"
+  pre-run:
+    description: shell command to run before the capture (e.g. fetching assets)
+    default: ""
+  args:
+    description: extra arguments for `look-check run` (e.g. --shot day_wide --jobs 2)
+    default: ""
+  comment:
+    description: post (or update) a pull request comment with the summary (needs pull-requests write)
+    default: "false"
+  artifact-name:
+    default: look-check
+  fail-on:
+    description: "fail: fail the step on a failed rule or capture; error: only on capture errors; never"
+    default: fail
+outputs:
+  exit-code:
+    description: 0 pass, 1 a rule failed, 2 a capture failed, 3 usage/config error
+    value: ${{ steps.run.outputs.exit-code }}
+  run-dir:
+    value: ${{ steps.run.outputs.run-dir }}
+  artifact-url:
+    value: ${{ steps.upload.outputs.artifact-url }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install look-check
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+    - name: Install xvfb and Mesa
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq xvfb libgl1 libegl1 libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers \
+          libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libfontconfig1 > /dev/null
+    - name: Cache Godot
+      id: cache-godot
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/godot-look-check/${{ inputs.godot-version }}
+        key: godot-${{ inputs.godot-version }}-linux-x86_64
+    - name: Download Godot
+      if: steps.cache-godot.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        d="$HOME/.cache/godot-look-check/${{ inputs.godot-version }}"
+        mkdir -p "$d"
+        url="https://github.com/godotengine/godot/releases/download/${{ inputs.godot-version }}/Godot_v${{ inputs.godot-version }}_linux.x86_64.zip"
+        curl -sSfL "$url" -o "$d/godot.zip"
+        unzip -q -o "$d/godot.zip" -d "$d"
+        rm "$d/godot.zip"
+    - name: Pre-run
+      if: inputs.pre-run != ''
+      shell: bash
+      run: ${{ inputs.pre-run }}
+    - name: look-check run
+      id: run
+      shell: bash
+      env:
+        LIBGL_ALWAYS_SOFTWARE: "1"
+      run: |
+        d="$HOME/.cache/godot-look-check/${{ inputs.godot-version }}"
+        export GODOT="$(ls "$d"/Godot_v*_linux.x86_64 | head -1)"
+        chmod +x "$GODOT"
+        set +e
+        xvfb-run -a -s "-screen 0 1920x1080x24" look-check run -c "${{ inputs.config }}" \
+          --rendering-method "${{ inputs.rendering-method }}" --window normal ${{ inputs.args }} \
+          --json > "$RUNNER_TEMP/look-check-result.json"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        run_dir=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['run_dir'])" "$RUNNER_TEMP/look-check-result.json" 2>/dev/null || true)
+        echo "run-dir=$run_dir" >> "$GITHUB_OUTPUT"
+        if [ -n "$run_dir" ] && [ -f "$run_dir/summary.md" ]; then
+          cat "$run_dir/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "look-check exited with $code before writing a report" >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Upload images and report
+      id: upload
+      if: steps.run.outputs.run-dir != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.run.outputs.run-dir }}
+        retention-days: 14
+    - name: Pull request comment
+      if: inputs.comment == 'true' && github.event_name == 'pull_request' && steps.run.outputs.run-dir != ''
+      uses: actions/github-script@v7
+      env:
+        SUMMARY: ${{ steps.run.outputs.run-dir }}/summary.md
+        ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+      with:
+        script: |
+          const fs = require('fs');
+          let body = fs.readFileSync(process.env.SUMMARY, 'utf8');
+          if (process.env.ARTIFACT_URL) body += `\nImages, diff heatmaps and the HTML report: [artifact](${process.env.ARTIFACT_URL})\n`;
+          const {owner, repo} = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, {owner, repo, issue_number});
+          const old = comments.find(c => c.body && c.body.startsWith('<!-- look-check -->'));
+          if (old) await github.rest.issues.updateComment({owner, repo, comment_id: old.id, body});
+          else await github.rest.issues.createComment({owner, repo, issue_number, body});
+    - name: Result
+      shell: bash
+      run: |
+        code="${{ steps.run.outputs.exit-code }}"
+        case "${{ inputs.fail-on }}" in
+          never) exit 0 ;;
+          error) [ "$code" -ge 2 ] && exit "$code"; exit 0 ;;
+          *) exit "$code" ;;
+        esac

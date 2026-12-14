@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional
 
 from ._image import srgb_to_linear
@@ -20,6 +20,7 @@ class Check:
     ok: bool
     message: str
     hint: str = ""
+    suggest: Dict[str, float] = field(default_factory=dict)  # machine-readable, e.g. {"exposure_ev": -0.4}
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -31,15 +32,20 @@ def _fmt(x: float) -> str:
     return f"{x:.3e}"
 
 
-def _ev_hint(rule: Rule, value: float) -> str:
-    """How many stops would bring a luma value into its range, through the sRGB curve only (the
-    tonemapper bends the top, so treat it as a first step and measure again)."""
+def luma_ev_step(rule: Rule, value: float) -> float:
+    """Stops that would bring a luma value to the middle of its range (or to the broken bound),
+    through the sRGB curve only: the tonemapper bends the top, so this is a first step to measure
+    again, not an exact answer."""
     lo = rule.min if rule.min is not None else value
     hi = rule.max if rule.max is not None else value
     goal = (lo + hi) / 2.0 if rule.min is not None and rule.max is not None else (lo if value < lo else hi)
     a = float(srgb_to_linear(max(value, 1e-4)))
     b = float(srgb_to_linear(max(goal, 1e-4)))
-    ev = math.log2(b / a)
+    return math.log2(b / a)
+
+
+def _ev_hint(rule: Rule, value: float) -> str:
+    ev = luma_ev_step(rule, value)
     word = "raise" if ev > 0 else "lower"
     return (f"{word} exposure (or the key/fill light) by about {abs(ev):.2f} EV "
             f"(estimate through the sRGB curve; the tonemapper compresses highlights, so measure again)")
@@ -104,6 +110,11 @@ def check_rules(values: Dict[str, float], rules: List[Rule], section: str, shot:
             bad.append(f"|x| above {r.abs_max:g}")
         ok = not bad
         msg = f"{r.metric} = {_fmt(v)} (expected {r.describe()})" + ("" if ok else ": " + ", ".join(bad))
+        sug: Dict[str, float] = {}
+        if not ok and section == "targets" and r.metric.startswith("luma.") and r.abs_max is None:
+            sug["exposure_ev"] = round(luma_ev_step(r, float(v)), 3)
+        elif not ok and section == "targets" and r.metric == "exposure.ev":
+            sug["exposure_ev"] = round((r.min - v) if r.min is not None and v < r.min else (r.max or 0.0) - v, 3)
         out.append(Check(section, r.metric, float(v), r.describe(), ok, msg,
-                         "" if ok else hint_for(section, r, float(v), shot)))
+                         "" if ok else hint_for(section, r, float(v), shot), sug))
     return out
