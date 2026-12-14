@@ -12,7 +12,7 @@
   <img alt="Python 3.10-3.13" src="https://img.shields.io/badge/Python-3.10%E2%80%933.13-666666?style=flat-square">
 </p>
 
-> **Status: work in progress** — capture, metrics, judging, baseline management and the CI parts are in place, and capture-to-verdict is verified on Windows (Vulkan, Forward+). Capturing in Linux CI (xvfb with Mesa llvmpipe) has not run yet ([limitations](#limitations-and-known-issues)).
+> **Status: work in progress** — capture, metrics, judging, baseline management and the CI parts are in place, and capture-to-verdict runs on Windows (Vulkan, Forward+) and on GitHub Actions Linux (xvfb with Mesa llvmpipe, Compatibility) ([measurements](#capturing-in-linux-ci)).
 
 <p align="center">
   <img src="docs/images/hero.png" alt="The look-check HTML report. day_wide FAIL: baseline, this run and the difference heatmap, each rule with its value and a hint, the luma histogram against the target band" width="960">
@@ -375,6 +375,20 @@ The demo has five ways to break it (`--param break=...`). Every variant failed a
 
 Target ranges alone miss blur and moved props in some shots ("targets pass" above). Targets (does the picture hold up) and baselines (has it changed since approval) are both needed.
 
+### Capturing in Linux CI
+
+On GitHub Actions `ubuntu-latest`, the `demo-capture` job (this repository's composite action) ran Godot 4.7's Compatibility renderer (OpenGL 3) on xvfb with Mesa llvmpipe (LLVM 22.1.2), captured the three shots and judged them (run 49192508811).
+
+| Shot | Capture time | 90 frames stepped at | Verdict (targets tuned for Forward+) |
+| --- | --- | --- | --- |
+| day_wide | 45.8 s | 43.0 s | fail: `white.cast` 7.48 |
+| day_spheres | 32.2 s | 31.0 s | fail: `luma.mean` 0.336, `blocks.dark` 0.0208 |
+| dusk_wide | 40.0 s | 38.7 s | fail: `blocks.dark` 0.215 |
+
+Conditions: 640×360, one shot at a time (`--jobs 1`), 900 s limit, HDR on. The whole job (apt, Godot download, assets, capture, artifact) took 2 min 31 s. There is no baseline for this profile yet, so the comparison is "new"; the exit code is 1 (targets failed) and the job, with `fail-on: error` (fail only on capture errors), succeeds. The failing rules have nearly the same values as the Compatibility capture on Windows (below).
+
+The first attempt (1280×720, three at a time, 120 s limit) timed out on all three shots after Godot had started and begun rendering on llvmpipe. Progress was not logged then, so the log could not tell slow from stuck. The runner now logs progress every 15 frames, and with a lower resolution and one shot at a time it passed (at 640×360 one shot takes 30-odd seconds, so four times the pixels, three at once, in 120 s was out of reach; an inference).
+
 ### Another renderer
 
 Captured with the Compatibility renderer (OpenGL 3), the same demo missed the targets tuned for Forward+ in all three shots: day_wide `white.cast` 7.41 (limit 6), day_spheres `luma.mean` 0.335 and `blocks.dark` 0.069, dusk_wide `blocks.dark` 0.214. Compatibility has no SSAO and fog looks different; the sky came out deeper and the shadows darker. That is why baselines are kept per profile.
@@ -396,7 +410,7 @@ The mean-luma targets of 0.38–0.50 (day) and 0.30–0.42 (dusk), and the rule 
 
 ## Limitations and known issues
 
-- **Capturing in Linux CI is not verified.** The `demo-capture` job in `.github/workflows/ci.yml` and the action are written for Godot's Compatibility renderer on Mesa llvmpipe under xvfb, but have not run on GitHub yet. If it cannot render there, capture locally and keep CI to analysis (`look-check run --from-run`) and tests.
+- Linux CI (llvmpipe) renders on the CPU and is slow (32–46 s per shot at 640×360). At 1280×720, three at a time with a 120 s limit, all three shots timed out. CI captures at a lower resolution, one shot at a time. There is no CI baseline (`linux-gl_compatibility`) yet, so the demo is judged on its targets only in CI.
 - Identical images were verified for the same machine and version. Other GPUs and drivers change pixels: keep baselines per profile and loosen tolerances across machines (start around `ssim` 0.98 and measure).
 - Scripts driven by real time (`Time.get_ticks_msec` ...), GPUParticles without `use_fixed_seed`, and randomness seeded from the clock still change between runs at a fixed fps.
 - Drawing into a minimized window was verified on Windows; Linux desktops with a window manager were not tested.

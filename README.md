@@ -12,7 +12,7 @@
   <img alt="Python 3.10-3.13" src="https://img.shields.io/badge/Python-3.10%E2%80%933.13-666666?style=flat-square">
 </p>
 
-> **Status: work in progress** — 撮影・計測・判定・基準の管理・CI の部品はそろい、Windows（Vulkan、Forward+）で撮影から判定まで確かめた。Linux の CI（xvfb と Mesa llvmpipe）での撮影は、まだ一度も実行していない（[制限](#制限既知の課題)）。
+> **Status: work in progress** — 撮影・計測・判定・基準の管理・CI の部品はそろい、Windows（Vulkan、Forward+）と GitHub Actions の Linux（xvfb と Mesa llvmpipe、Compatibility）で、撮影から判定まで動いた（[実測](#linux-の-ci-での撮影)）。
 
 <p align="center">
   <img src="docs/images/hero.png" alt="look-check の HTML レポート。day_wide は FAIL。基準・今回・差分のヒートマップ、規則ごとの値と直し方のヒント、輝度のヒストグラムと目標の帯" width="960">
@@ -375,6 +375,20 @@ Windows では、撮影の間だけタスクバーにボタンが出る。
 
 目標の範囲だけでは、ぼけと小物の移動は捕まらない撮影点がある（上の表の「目標は合格」）。目標（絵として成り立っているか）と基準（承認したときから変わっていないか）は両方要る。
 
+### Linux の CI での撮影
+
+GitHub Actions の `ubuntu-latest` で、`demo-capture` ジョブ（このリポジトリの composite action）が xvfb と Mesa llvmpipe（LLVM 22.1.2）の上で Godot 4.7 の Compatibility（OpenGL 3）を動かし、3 撮影点を撮って判定まで通した（run 49192508811）。
+
+| 撮影点 | 撮影の時間 | 90 コマ進むまで | 判定（Forward+ 用の目標で） |
+| --- | --- | --- | --- |
+| day_wide | 45.8 秒 | 43.0 秒 | 不合格: `white.cast` 7.48 |
+| day_spheres | 32.2 秒 | 31.0 秒 | 不合格: `luma.mean` 0.336、`blocks.dark` 0.0208 |
+| dusk_wide | 40.0 秒 | 38.7 秒 | 不合格: `blocks.dark` 0.215 |
+
+条件: 640×360、1 撮影点ずつ（`--jobs 1`）、制限時間 900 秒、HDR あり。ジョブ全体（apt、Godot の取得、素材の取得、撮影、artifact）は 2 分 31 秒。この profile の基準はまだないので比較は「new」、終了コードは 1（目標の不合格）で、ジョブは `fail-on: error`（撮影の失敗だけで落とす）なので成功になる。不合格の規則は、手元の Windows で Compatibility にしたとき（下）とほぼ同じ値だった。
+
+最初の実行（1280×720、3 つ同時、制限時間 120 秒）は 3 撮影点とも時間切れで、Godot は起動し llvmpipe で描画を始めていた。進み具合を記録していなかったので、遅すぎたのか止まったのかはログから分からなかった。ランナーに 15 コマごとの進み具合をログに出す処理を足し、解像度と同時実行数を下げて通った（640×360 で 1 撮影点 30 秒台なので、4 倍の画素を 3 つ同時に 120 秒で終えるのは無理だったと見ている。推測）。
+
 ### 描画方式を変えると
 
 同じデモを Compatibility（OpenGL 3）で撮ると、Forward+ 用に合わせた目標を 3 撮影点とも外れた。day_wide は `white.cast` 7.41（上限 6）、day_spheres は `luma.mean` 0.335 と `blocks.dark` 0.069、dusk_wide は `blocks.dark` 0.214。Compatibility には SSAO がなく、霧の見え方も違い、空が濃く、影が暗く写った。基準を profile ごとに分けているのはこのため。
@@ -396,7 +410,7 @@ Windows では、撮影の間だけタスクバーにボタンが出る。
 
 ## 制限・既知の課題
 
-- **Linux の CI での撮影は未確認。** `.github/workflows/ci.yml` の `demo-capture` と action は、xvfb と Mesa llvmpipe で Godot の Compatibility を描く前提で書いたが、まだ GitHub 上で一度も実行していない。描けなかった場合は、撮影は手元で行い、CI は解析（`look-check run --from-run`）とテストだけにする。
+- Linux の CI（llvmpipe）は CPU で描くので遅い（640×360 で 1 撮影点 32〜46 秒）。1280×720・3 つ同時・制限時間 120 秒では 3 撮影点とも時間切れになった。CI では解像度を下げ、1 つずつ撮る。CI の基準（`linux-gl_compatibility`）はまだ作っていないので、デモの CI は目標の範囲だけで判定している。
 - 同じ機械・同じ版で同じ画像になることは確かめた。GPU・ドライバが違うと画素は変わるので、基準は profile ごとに作り、機械をまたぐなら許容差をゆるめる（`ssim` 0.98 程度から実測で決める）。
 - 実時間（`Time.get_ticks_msec` など）で動くスクリプト、`use_fixed_seed` のない GPUParticles、時刻を読む乱数は、固定 fps でも毎回変わる。
 - 最小化した窓に描く方式は Windows で確かめた。Linux のデスクトップ（ウィンドウマネージャあり）では確かめていない。
