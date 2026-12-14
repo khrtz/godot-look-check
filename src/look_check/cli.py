@@ -152,7 +152,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         print(f"look-check: {'PASS' if res.ok else 'FAIL'}  {c['pass']} pass, {c['fail']} fail, {c['error']} error  "
               f"(profile {res.profile})")
         for s in res.shots:
-            print(f"  {s.name:20s} {s.status}")
+            print(f"  {s.name:20s} {s.status}" + (f"  ({s.capture.get('error', '')})" if s.status == "error" else ""))
             for ch in s.failed:
                 print(f"      {ch.message}\n        -> {ch.hint}")
         print(f"report: {os.path.join(res.run_dir, 'report.html')}")
