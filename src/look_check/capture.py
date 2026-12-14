@@ -64,9 +64,9 @@ class ShotCapture:
         return asdict(self)
 
 
-def find_godot(explicit: str = "") -> str:
-    """``explicit`` > $GODOT > godot / godot4 on PATH."""
-    for c in (explicit, os.environ.get("GODOT", "")):
+def find_godot(given: str = "") -> str:
+    """``given`` > $GODOT > godot / godot4 on PATH."""
+    for c in (given, os.environ.get("GODOT", "")):
         if c:
             if os.path.isfile(c) or shutil.which(c):
                 return shutil.which(c) or c

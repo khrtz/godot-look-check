@@ -100,7 +100,7 @@ func _run() -> void:
 	scene.set_meta("look_check_params", params)
 	vp.add_child(scene)
 
-	# the hooks set the scenario (time of day ...); explicit property overrides then adjust it
+	# the hooks set the scenario (time of day ...); the property overrides then adjust it
 	_call_hooks(params)
 	if not _apply_overrides(shot.get("set", {})):
 		return
