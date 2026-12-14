@@ -226,7 +226,7 @@ def evaluate(cfg: Config, run_dir: str, caps: List[ShotCapture], run_id: str = "
         if r.failed:
             r.status = "fail"
         results.append(r)
-        log(f"  {shot.name}: {r.status}" + "".join(f"\n    - {c.message}" for c in r.failed))
+        log(f"  {shot.name}: {r.status}" + (f" ({len(r.failed)} rule(s) broken)" if r.failed else ""))
     return RunResult(run_id=run_id or os.path.basename(run_dir), run_dir=run_dir, profile=prof, shots=results,
                      environment=_environment(cfg, caps), config_path=cfg.path)
 

@@ -223,7 +223,7 @@ def cmd_baseline_log(a: argparse.Namespace) -> int:
             m = e.get("metrics", {})
             ss = e.get("ssim_vs_previous")
             print(f"  {str(e['commit'])[:10]:12s} {e.get('date', ''):10s} luma {m.get('luma.mean', float('nan')):.3f}"
-                  f"  ssim-prev {ss if ss is None else f'{ss:.4f}'}  {e.get('subject', '')}"
+                  f"  ssim-prev {'-' if ss is None else f'{ss:.4f}'}  {e.get('subject', '')}"
                   + (f"  [{e['note']}]" if e.get("note") else ""))
     return EXIT_PASS
 
